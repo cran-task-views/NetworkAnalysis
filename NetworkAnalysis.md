@@ -672,6 +672,8 @@ interventions, and multiple-disease simulations.
 
 - `r pkg("graphon")` provides methods for estimating the *graphon* of a network based on its adjacency matrix using empirical degree-sorting for stochastic block model (SBM), SBM approximation, universal singular value thresholding, or neighborhood smoothing. Also, on the basis of the estimated model, it can complete a matrix from partially observed data. Additionally, it includes functions to generate a binary graph given an arbitrary graphon, Erdos-Renyi random graphs, and SBMs, and includes 10 graphon models for simulation.
 
+- `r pkg("nethist")` estimates graphons using network histograms for single-layer and multilayer networks, with automatic bandwidth selection and profile-likelihood or least-squares estimation for single-layer networks. It also provides diagnostic plots and subgraph-prevalence summaries, including 2-stars and cycles.
+
 ## Field packages
 
 As an interdisciplinary approach, network analysis is used in a number of
