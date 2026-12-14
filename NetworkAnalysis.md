@@ -153,6 +153,8 @@ from creating and modifying many different types of networks to their analysis a
 
   - `r pkg("manynet", priority = "core")`
   - `r pkg("autograph")`
+  - `r pkg("netrics")`
+  - `r pkg("infernet")`
   - `r pkg("migraph")`
   - `r pkg("goldfish")`
   - `r pkg("RSiena")`
