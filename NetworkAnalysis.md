@@ -151,11 +151,11 @@ Its history reaches back to 1998, but was reestablished in 2024 to support the c
 development to consistent standards of a set of packages that span the network analysis pipeline,
 from creating and modifying many different types of networks to their analysis and inference:
 
-  - `r pkg("manynet", priority = "core")`
-  - `r pkg("autograph")`
-  - `r pkg("netrics")`
-  - `r pkg("infernet")`
-  - `r pkg("migraph")`
+  - `r pkg("manynet", priority = "core")` makes, manipulates, and modifies many types of networks, and converts between their classes
+  - `r pkg("autograph")` plots networks and the results of the other packages
+  - `r pkg("netrics")` calculates marks, measures, memberships, and motifs at the network, node, and tie level
+  - `r pkg("infernet")` tests and models networks (CUG and QAP tests, MRQAP regression)
+  - `r pkg("migraph")` installs and loads the packages above, and provides the tutorial infrastructure for learning networks
   - `r pkg("goldfish")`
   - `r pkg("RSiena")`
   - `r pkg("MoNAn")`
@@ -181,7 +181,7 @@ provide basic data structures and tools for creating, importing, modifying, and
     with multiple packages alike.
     The package also offers straightforward tutorials and examples to help users 
     get started with network analysis in R. 
-    Further explanation, examples, and references are continually being to the 
+    Further explanation, examples, and references are continually being added to the 
     documentation to provide user reference and support user experience.
 
 - `r pkg("intergraph")` is not a network analysis package _per se_. Rather it
@@ -239,33 +239,33 @@ subgraph of a network called a *backbone*.
 
 ## Exploratory Data Analysis
 
-Moving to Exploratory Data Analysis (EDA), `r pkg ("igraph")`, `r pkg ("sna")`, and `r pkg("manynet")` offer functions for a similar set of network-analytic and visualization operations, whereas `r pkg ("tidygraph")` is more limited. However, some algorithms differ from each other and from those are some specialized packages for their implementation, speed, or defaults.
+Moving to Exploratory Data Analysis (EDA), `r pkg ("igraph")`, `r pkg ("sna")`, and `r pkg("netrics")` offer functions for a similar set of network-analytic and visualization operations, whereas `r pkg ("tidygraph")` is more limited. 
+However, some algorithms differ from each other and from those are some specialized packages for their implementation, speed, or defaults.
 
 ### General
 
-- `r pkg("manynet", priority = "core")` offers functions for returning _marks_ (logical scalars or vectors),
-_measures_ (numeric scalars or vectors), and _memberships_ (string scalars or vectors)
-at the network, node, or tie level. For example, `manynet::net_*` functions always return a
-    single value (scalar), and `manynet::node_*` and `manynet::tie_*` always
-    return a vector the length of the nodes or ties in the network,
-    respectively:
+- `r pkg("netrics", priority = "core")` offers functions for _marks_ (logical), _measures_ (numeric),
+  _memberships_ (categorical), and _motifs_ (substructure censuses) at the network,
+  node, or tie level. The prefix gives the level and the output: `net_by_*()`
+  returns a single value; `node_by_*()` and `tie_by_*()` return a vector the length
+  of the nodes or ties; `node_is_*()` and `tie_is_*()` return marks; `node_in_*()`
+  returns memberships; and `net_x_*()` and `node_x_*()` return motif censuses.
 
   - network marks including whether the network is Eulerian or aperiodic
   - node marks including whether the node is part of the core, or at a structural fold
   - tie marks including whether the tie is a bridge, or part of a Simmelian, forbidden, or imbalanced triad
   - network measures including measures of topology, graph theoretic dimensions of hierarchy, measures of network diversity and resilience
-  - node measures including 7 measures of structural holes and 24 measures of centrality
+  - node measures including measures of structural holes and centrality
   - tie measures including tie eigenvector or cohesion
   - node memberships including in communities, brokerage roles, or structural/regular/automorphic equivalence
 
-  `r pkg("manynet", priority = "core")` leverages S3 dispatching so that all the
+  Built on `r pkg("manynet", priority = "core")`, netrics leverages S3 dispatching so that all the
     functions work with many _classes_ of network objects, such as `r pkg
     ("network")` or `r bioc("graph")` objects, but also edge lists, matrices, and
     various other more specific classes.  
  
-   `r pkg("manynet", priority = "core")` wraps many igraph functions
-    but extends or corrects them to treat many _types_ of networks, including
-    two-mode, multiplex, signed, and dynamic networks. 
+  Built on `r pkg("manynet", priority = "core")`, netrics extends or corrects many igraph functions
+    to treat many _types_ of networks, including two-mode, multiplex, signed, and dynamic networks. 
     The package also implements various functions for network analysis unavailable elsewhere.
 
 
@@ -308,7 +308,8 @@ institutional styles.
 
   - The package includes plotting methods for output from a range of Stocnet packages, 
 including blockmodels and dendrograms for clustering, but also diagnostics and goodness-of-fit
-for `r pkg("RSiena")`, `r pkg("MoNAn")`, and `r pkg("migraph")`.
+for `r pkg("RSiena")`, `r pkg("MoNAn")`, `r pkg("goldfish")`, and `r pkg("infernet")`,
+and the diffusion, opinion, and mobility models of `r pkg("manynet")`.
 
 - `r pkg("multigraph")` is a powerful tool providing easier visualizations of multigraphs,
 various types of networks (multilevel/multiples, temporal, spatial, bipartite, valued, signed),
@@ -369,9 +370,10 @@ are easily embedded in Shiny apps.
 
 ### Centrality
 
-Both main ecosystems can compute betweenness, eigenvalue, power, and closeness
+All the main ecosystems can compute betweenness, eigenvalue, power, and closeness
 centrality, but `r pkg ("igraph")` offers more options than `r pkg ("sna")` and
-`r pkg ("tidygraph")` overall. In addition:
+`r pkg ("tidygraph")` overall, though `r pkg("netrics")` offers a more complete offering 
+for two-mode, weighted, and signed networks. In addition:
 
 - `r pkg("centiserve")` adds dozens of centrality measures for `r pkg
 ("igraph")` objects such as bottleneck, decay, and entropy centrality.
@@ -403,6 +405,14 @@ modularity-based community-detection algorithms. Available approaches include
 betweenness, greedy algorithm, infomap, label propagation Leiden, Generalized
 Louvain, and walktrap amongst others.
 
+- `r pkg("netrics")` wraps the `r pkg("igraph")` algorithms, and adds others,
+for many classes of network objects.
+`netrics::node_in_community` selects the algorithm based on what it knows about the network:
+on small networks it returns the partition with the highest modularity;
+on larger ones it runs every algorithm that applies and keeps the partition with the highest modularity
+(signed modularity on signed networks, using only the algorithms that treat negative ties as repulsion).
+With `consensus = TRUE` it instead combines repeated runs of all the algorithms into a consensus partition.
+
 - `r pkg("cencrne")` proposes a regularized network-embedding model to
 simultaneously estimate the community structure and the number of communities in
 an asymptotically consistent way. The method is mainly used in life sciences but
@@ -415,6 +425,17 @@ is applicable across the board.
 - `r pkg("sna")` implements a simple version of structural-equivalence
 blockmodel (`sna::blockmodel`). It can also generate networks with a given
 blockmodel as well as print and plot the results.
+
+- `r pkg("netrics")` offers indirect and direct blockmodelling for one- and two-mode networks.
+  Indirectly, it clusters nodes (hierarchically or by CONCOR) on their profiles of
+  structural (`netrics::node_in_structural`), regular (`netrics::node_in_regular`),
+  or automorphic (`netrics::node_in_automorphic`) equivalence,
+  on their participation in triads or tetrads (`netrics::node_in_motif`),
+  or on any census the user provides (`netrics::node_in_equivalence`),
+  and selects the number of classes by silhouette, elbow, or strict equivalence.
+  Directly, `netrics::node_in_block` searches for the partition that best fits ideal block types
+  (null, complete, regular, row- or column-dominant), optionally prespecified per block,
+  and scores the result with `netrics::net_by_inconsistency`.
 
 - `r pkg("concorR")` implements the classical CONCOR (Convergence of iterated
 Correlation) algorithm for one- and
@@ -527,6 +548,12 @@ conditions.
 
 ### Cross-sectional networks
 
+- `r pkg("infernet")` tests network statistics against conditional uniform graph
+  (`test_random()`) and quadratic assignment procedure (`test_permutation()`)
+  null distributions, and fits MRQAP regressions (`specify_mrqap()`,
+  `estimate_mrqap()`) for a range of families, with random and fixed effects,
+  missing data, and cognitive social structures.
+
 - `r pkg("ergm")` from the `r pkg("statnet")` ecosystem provides functions to fit, simulate and analyze
 exponential-family random graph models (ERGM). Depending on specific needs,
 several specialized extensions are available.
@@ -581,8 +608,8 @@ attributes, relations between individuals, and size-related factors.
 
 ### Multimodal and multilevel networks
 
-- `r pkg("migraph")` is an `r pkg("igraph")` extension to analyze multimodal
-networks.
+- `r pkg("infernet")` extends CUG and QAP tests and MRQAP regression to two-mode
+  (bipartite) networks, and `r pkg("netrics")` normalises its measures for them.
 
 - `r pkg("multinets")` is an `r pkg ("igraph")` extension to analyze multilevel
 networks.
@@ -655,10 +682,13 @@ informative, dynamic, multi-directional networks with clusterable structures.
 - `r pkg("EpiModel")` allows to simulate mathematical models of infectious
 disease dynamics.
 
-- `r pkg("manynet")` can manipulate, visualize, and analyze longitudinal and
-network event data, including running contagion/diffusion processes and
-compartmental models.
-
+- `r pkg("manynet")` plays one run of a diffusion (`play_diffusion()`), opinion
+  (`play_opinion()`), or mobility (`play_mobility()`) process.
+  `r pkg("infernet")` sweeps these over settings (`sweep_diffusion()`, `sweep_opinion()`),
+  `r pkg("netrics")` measures them (`net_by_reproduction()`,
+  `net_by_infection_peak()`, `node_is_infected()`),
+  and `r pkg("autograph")` plots them.
+  
 - `r pkg("netdiffuseR")` was developed for empirical
 statistical analysis, visualization and simulation of network diffusion and
 contagion processes. It implements algorithms for calculating network diffusion
@@ -856,6 +886,10 @@ on others using ordinary least square, linear network autocorrelation models or
 a logistic regression (More on this type of applications can be found in the
 CRAN task view `r view("GraphicalModels")`.
 
+- `r pkg("migraph")` is the companion to _Multimodal Political Networks_
+  (Knoke et al. 2021) and includes its datasets. It loads the stocnet packages,
+  reports available updates, and runs interactive tutorials on them (`run_tute()`).
+
 - `r pkg("FinNet")` provides classes, methods, and functions to deal with
 financial networks involving both physical and legal persons. The package
 assists in creating various types of financial networks: ownership, board
@@ -884,3 +918,6 @@ analysis of multi-layer social networks
 - Kanevsky, Gregory. 2016. "R Graph Objects: igraph vs. network. _R Bloggers_.
 January 30, 2016.
 <https://www.R-bloggers.com/2016/01/r-graph-objects-igraph-vs-network/>`
+
+- Knoke, David, Mario Diani, James Hollway, and Dimitris Christopoulos. 2021.
+  *Multimodal Political Networks*. Cambridge University Press.
